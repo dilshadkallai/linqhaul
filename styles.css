@@ -154,12 +154,12 @@ main > section, .footer { position: relative; z-index: 1; }
 
 /* ---------- Jarvis and the ring of agents ---------- */
 .agents { height: calc(100svh + var(--n) * 62svh); background: var(--mist); }
-.agents-stage { --v: min(var(--u), 100svh / 780); position: sticky; top: 0; height: 100svh; min-height: 540px; overflow: clip; perspective: calc(1500 * var(--v)); perspective-origin: 50% 42%; cursor: grab; touch-action: pan-y; user-select: none; }
+.agents-stage { --w: min(var(--u), 100svh / 780); --v: min(var(--u), 100svh / 1026); --o: calc((100svh - 800 * var(--v)) * .3); /* --v sizes the robot, title and cards; --o moves them down so there is air above and below */ position: sticky; top: 0; height: 100svh; min-height: 540px; overflow: clip; perspective: calc(1500 * var(--v)); perspective-origin: 50% 42%; cursor: grab; touch-action: pan-y; user-select: none; }
 .agents-stage.held { cursor: grabbing; }
-.agents h2 { position: absolute; left: 0; right: 0; top: calc(66 * var(--v)); display: flex; justify-content: center; gap: calc(384 * var(--v)); font-size: calc(170 * var(--v)); line-height: 1; letter-spacing: -.05em; white-space: nowrap; }
+.agents h2 { position: absolute; left: 0; right: 0; top: calc(var(--o) + 66 * var(--v)); display: flex; justify-content: center; gap: calc(384 * var(--v)); font-size: calc(170 * var(--v)); line-height: 1; letter-spacing: -.05em; white-space: nowrap; }
 .agents h2 span { flex: 1; }
 .agents h2 span:first-child { text-align: right; }
-.ring { position: absolute; left: 50%; top: calc(545 * var(--v)); transform-style: preserve-3d; }
+.ring { position: absolute; left: 50%; top: calc(var(--o) + 545 * var(--v)); transform-style: preserve-3d; }
 .robot { position: absolute; width: calc(440 * var(--v)); left: calc(-220 * var(--v)); top: calc(-440 * var(--v)); transform: translateZ(calc(-430 * var(--v))) scale(1.24) rotate(calc(var(--lookx, 0) * 2.5deg)); }
 .robot img { width: 100%; height: auto; pointer-events: none; }
 .eye { position: absolute; left: 30%; top: 26.9%; width: 8.1%; height: 14.6%; border-radius: calc(9 * var(--v)); background: #c9ecec; transform: translate(calc(var(--lookx, 0) * 42%), calc(var(--looky, 0) * 14%)); transition: height .14s, top .14s; }
@@ -176,17 +176,17 @@ main > section, .footer { position: relative; z-index: 1; }
 .card h3 { margin: calc(20 * var(--v)) calc(24 * var(--v)) 0; font-size: max(20px, 29 * var(--v)); letter-spacing: -.02em; line-height: 1.1; }
 .card-face > p { margin: calc(8 * var(--v)) calc(24 * var(--v)) 0; color: var(--slate); font-size: max(14px, 16.5 * var(--v)); line-height: 1.42; }
 .card a { display: flex; align-items: center; gap: .5em; margin: calc(6 * var(--v)) calc(24 * var(--v)) calc(12 * var(--v)); padding: 10px 0; font-weight: 600; font-size: max(14px, 16 * var(--v)); line-height: 1.3; }
-.agents .lead { position: absolute; left: 0; right: 0; top: calc(28 * var(--v)); text-align: center; color: var(--navy); font-size: max(16px, 20 * var(--v)); }
-.met { position: absolute; left: calc(64 * var(--u)); bottom: calc(44 * var(--v)); width: calc(390 * var(--v)); }
-.met p { display: flex; justify-content: space-between; align-items: baseline; margin: 0; font-size: max(15px, 18 * var(--v)); line-height: 1.3; }
-.met b { font-weight: 600; font-size: max(18px, 24 * var(--v)); letter-spacing: -.01em; }
+.agents .lead { position: absolute; left: 0; right: 0; top: calc(var(--o) + 16 * var(--v)); text-align: center; color: var(--navy); font-size: max(16px, 18 * var(--w)); }
+.met { position: absolute; left: calc(64 * var(--u)); bottom: calc(40 * var(--w)); width: calc(320 * var(--w)); }
+.met p { display: flex; justify-content: space-between; align-items: baseline; margin: 0; font-size: max(14px, 16 * var(--w)); line-height: 1.3; }
+.met b { font-weight: 600; font-size: max(17px, 20 * var(--w)); letter-spacing: -.01em; }
 .met span { color: var(--slate); }
 .met-bar { display: flex; gap: 6px; margin-top: calc(2 * var(--v)); }
 .met-bar button { flex: 1; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; }
 .met-bar i { display: block; height: 8px; border-radius: 4px; overflow: clip; background: #c5d2df; transition: background-color .2s; }
 .met-bar i::before { content: ""; display: block; height: 100%; background: var(--navy); transform-origin: 0 50%; transform: scaleX(var(--fill, 0)); }
 .met-bar button:hover i { background: #a9bacb; }
-.ring-nav { position: absolute; right: calc(64 * var(--u)); bottom: calc(48 * var(--v)); display: flex; align-items: center; gap: 10px; }
+.ring-nav { position: absolute; right: calc(64 * var(--u)); bottom: calc(40 * var(--w)); display: flex; align-items: center; gap: 10px; }
 .ring-nav .btn { margin: 0 0 0 8px; }
 .turn { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--navy); color: #fff; cursor: pointer; transition: background-color .2s, transform .1s; }
 .turn .arrow { width: 18px; height: 18px; }
@@ -367,7 +367,7 @@ main > section, .footer { position: relative; z-index: 1; }
   .video { padding: 56px var(--pad) 64px; }
   .player { width: 100%; margin-top: 26px; }
 
-  .agents-stage { --v: min(100cqw / 520, 100svh / 940); }
+  .agents-stage { --w: min(100cqw / 520, 100svh / 940); --v: var(--w); --o: 0px; }
   .agents h2 { top: 84px; gap: .24em; font-size: 16.4cqw; }
   .agents h2 span { flex: none; }
   .ring { top: calc(622 * var(--v)); }
