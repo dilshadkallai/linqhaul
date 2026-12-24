@@ -19,7 +19,7 @@ const holder = $('.world'), canvas = $('canvas', holder), hero = $('.hero'), jou
 const steps = $$('.step'), stops = $('.stops'), stopLinks = $$('.stops a');
 const loadTag = $('.load-tag'), boxTag = $('.box-tag');
 let world = null;
-try { world = createWorld(canvas); } catch { journey.classList.add('flat'); /* no WebGL: the words still work on a plain ground */ }
+try { world = createWorld(canvas); } catch { holder.classList.add('still'); journey.classList.add('flat'); /* no WebGL: the words still work on a plain ground */ }
 
 // [time, minutes since midnight on day one]
 const CLOCK = [[0, 310], [1, 350], [1.9, 402], [2.5, 444], [3, 560], [3.6, 680], [4.05, 1800], [4.5, 1862], [5.1, 2590], [5.6, 2700], [6.5, 2950], [7, 3060]];
@@ -75,6 +75,25 @@ function drawRing() {
     if (card.front !== front) { card.front = front; card.inert = !front; }
   });
 }
+
+// How many agents you have met, and how many are left
+const metCount = $('.met b'), metLeft = $('.met span'), metBars = $$('.met-bar button');
+let metNow = 0;
+function drawMet(progress) { // 0 to N
+  metBars.forEach((b, i) => b.style.setProperty('--fill', clamp((progress - i) * 2).toFixed(3)));
+  const i = clamp(Math.round(turn), 0, N - 1);
+  if (i === metNow) return;
+  metNow = i;
+  metCount.textContent = `${i + 1} of ${N} agents`;
+  metLeft.textContent = i === N - 1 ? 'You have met them all' : `${N - 1 - i} to go`;
+  metBars.forEach((b, j) => (j === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+}
+metBars.forEach((b, i) => b.addEventListener('click', () => { if (reduced.matches) still = i; else glideTo(agentScroll(i)); }));
+
+// Hero: the cyan box on the route slides to the stop you point at
+const route = $('.route');
+$$('a', route).forEach((a, i) => { for (const on of ['pointerenter', 'focus']) a.addEventListener(on, () => route.style.setProperty('--at', i)); });
+for (const off of ['pointerleave', 'focusout']) route.addEventListener(off, () => route.style.setProperty('--at', 0));
 
 // Drag: the page scrolls under your finger, carries your speed, and settles on the nearest agent
 let drag = null, glide = 0, dragged = false; // dragged: the click that ends a drag is not a choice
@@ -200,6 +219,7 @@ function frame(now) {
     turn = lerp(turn, settle, follow(9));
     turnSpeed = reduced.matches ? 0 : lerp(turnSpeed, turn - before, .2);
     drawRing();
+    drawMet(reduced.matches ? still + 1 : clamp((y - ringTop) / Math.max(ringRun, 1)) * N);
     const r = robot.getBoundingClientRect();
     robot.style.setProperty('--lookx', reduced.matches ? 0 : clamp((lerp(-1, 1, (mouse.sx + 1) / 2)) * 1, -1, 1).toFixed(3));
     robot.style.setProperty('--looky', reduced.matches ? 0 : clamp((mouse.py - (r.top + r.height * .34)) / (vh / 2), -1, 1).toFixed(3));

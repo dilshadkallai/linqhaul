@@ -176,13 +176,17 @@ export function createWorld(canvas) {
     return g;
   };
   const basis = new THREE.Matrix4();
-  const onRoad = (g, u) => {
+  const LANE_OFF = 1.36, uA = uAtX(47), uB = uAtX(62);
+  const onRoad = (g, u, down = false) => {
     const p = road.getPointAt(clamp(u)), t = road.getTangentAt(clamp(u)), side = V(-t.z, 0, t.x).normalize(), up = side.clone().cross(t).negate().normalize();
     if (up.y < 0) up.negate();
     g.quaternion.setFromRotationMatrix(basis.makeBasis(t, up, t.clone().cross(up)));
-    g.position.copy(p); g.position.y += .1;
+    g.position.copy(p).addScaledVector(side, down ? LANE_OFF : -LANE_OFF * (1 - span(u, uA, uB))); g.position.y += .1;
+    if (down) g.rotateY(Math.PI);
   };
   const truck = makeTruck(null);
+  // empties on their way down to queue at the shovel: [where they stop, where they start, seconds]
+  const empties = [[.05, .3, 17], [.09, .47, 25], [.13, .64, 34], [.17, .74, 44]].map(way => ({ g: makeTruck(null), way }));
   const followers = [C.white, C.sky, C.pale].map(c => makeTruck(c));
 
   /* ---------- Excavator ---------- */
@@ -201,6 +205,42 @@ export function createWorld(canvas) {
     [[7, -5, 2.6], [5, -8, 1.9], [-8, -3, 2.2], [9.6, 1, 1.4]].forEach(([x, z, r]) => k.add(new THREE.ConeGeometry(r, r * .95, 7), '#3a4c92', x, -DEPTH + r * .47, z, rnd() * 3));
     build(k);
   }
+
+  /* ---------- Night shift: floodlights, dust and the shape of the land ---------- */
+  const night = group();
+  const conesMat = new THREE.MeshBasicMaterial({ color: '#cfe6ff', vertexColors: true, transparent: true, opacity: .1, depthWrite: false, side: THREE.DoubleSide, fog: false, blending: THREE.AdditiveBlending });
+  const lampMat = new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false });
+  {
+    const k = new Kit(), H = 15, aim = V(0, -11, 0);
+    for (const a of [.6, 1.5, 5]) {
+      const x = Math.cos(a) * (PIT + 5.5), z = Math.sin(a) * (PIT + 5.5), head = V(x, H, z);
+      k.box(2.6, .6, 2.6, C.mid, x, 0, z).box(.42, H, .42, C.steel, x, 0, z).box(3.4, .3, .5, C.grey, x, H - .9, z, -a + Math.PI / 2);
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.2, .3), lampMat);
+      lamp.position.copy(head); lamp.lookAt(aim); night.add(lamp);
+      const L = 40, g = new THREE.CylinderGeometry(1.2, 13, L, 28, 8, true).translate(0, -L / 2, 0), p = g.attributes.position, c = new Float32Array(p.count * 3);
+      for (let i = 0; i < p.count; i++) c.fill(Math.pow(1 + p.getY(i) / L, 1.7), i * 3, i * 3 + 3); // fades with distance
+      g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+      const cone = new THREE.Mesh(g, conesMat);
+      cone.position.copy(head); cone.quaternion.setFromUnitVectors(V(0, -1, 0), aim.clone().sub(head).normalize());
+      night.add(cone);
+    }
+    build(k, night);
+  }
+  const flood = new THREE.PointLight('#d8e8ff', 0, 75, 1.1); flood.position.set(0, 16, 0); night.add(flood);
+  const lines = (() => { // contour lines, closer together where the ground is steep, fading into the dark
+    const pos = [], col = [], near = new THREE.Color('#31428a'), dark = new THREE.Color(C.ink), c = new THREE.Color();
+    for (let k = 0; k < 17; k++) {
+      const r0 = PIT + 9 + k * 6 + k * k * .32, at = a => { const r = r0 * (1 + (.035 + k * .009) * Math.sin(a * 2 + 1 + k * .13) + (.02 + k * .005) * Math.sin(a * 5 + k * .24) + .008 * k * Math.sin(a * 3 - k * .1)); return [Math.cos(a) * r, .05, Math.sin(a) * r]; };
+      c.copy(near).lerp(dark, Math.min(1, k / 17));
+      for (let i = 0; i < 160; i++) { pos.push(...at(i / 160 * Math.PI * 2), ...at((i + 1) / 160 * Math.PI * 2)); col.push(c.r, c.g, c.b, c.r, c.g, c.b); }
+    }
+    const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)).setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, fog: false }));
+    night.add(l); return l;
+  })();
+  const DUST = 260, dustHome = Array.from({ length: DUST }, () => { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 34; return [Math.cos(a) * r, rnd() * 28, Math.sin(a) * r, rnd() * 6.283]; });
+  const dust = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(DUST * 3), 3)), new THREE.PointsMaterial({ color: '#bfe4ff', size: .34, transparent: true, opacity: .6, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
+  dust.frustumCulled = false; night.add(dust);
 
   /* ---------- Gate and plant ---------- */
   const GATE = 96;
@@ -380,7 +420,7 @@ export function createWorld(canvas) {
   /* ---------- Camera and light, by time ---------- */
   // [t, azimuth, elevation, distance, look x, look y, look z, how much to follow the load, screen shift x]
   const CAM = [
-    [0, .62, .76, 160, 2, -6, 0, 0, .235], [.45, .5, .66, 140, 2, -6, 0, .35, .17], [1, .2, .6, 98, 0, 0, 0, 1, .16], [1.55, -.25, .56, 84, 0, 1, 0, 1, .17], [1.95, -.3, .46, 80, 0, 2, 0, 1, .12],
+    [0, .5, .6, 140, 0, -6, 0, 0, .245], [.45, .45, .62, 128, 2, -6, 0, .35, .17], [1, .2, .6, 98, 0, 0, 0, 1, .16], [1.55, -.25, .56, 84, 0, 1, 0, 1, .17], [1.95, -.3, .46, 80, 0, 2, 0, 1, .12],
     [2.5, .42, .42, 82, 0, 4, 0, 1, -.17], [3.0, .5, .44, 78, 0, 3, 0, 1, -.08], [3.3, .36, .44, 74, 0, 3, 0, 1, .12], [3.65, -.42, .34, 78, 2, 2, 0, 1, .18], [4.0, -.2, .5, 90, 0, 2, 0, 1, .02],
     [4.5, .52, .72, 92, 0, 0, -4, 1, -.17], [4.86, .5, .7, 92, 0, 0, -4, 1, -.15], [5.25, -.5, .62, 104, 4, 3, 0, 1, .15], [5.6, -.6, .42, 98, 0, 1, 0, 1, .24], [6.0, -.72, .44, 112, 0, 0, 0, 1, .22], [6.6, -.5, .5, 160, 0, 0, 0, 1, .2], [7, -.3, .62, 215, 0, 0, 0, 1, .2]
   ];
@@ -421,6 +461,7 @@ export function createWorld(canvas) {
     const u = roadU(Math.min(t, 3));
     if (t >= 3) onRoad(truck, 1);
     followers.forEach((f, i) => { const v = u - .05 * (i + 1) - (t > 2.4 ? 0 : .012 * i); f.visible = v > .004; if (f.visible) onRoad(f, v); });
+    for (const { g, way: [end, from, secs] } of empties) { g.visible = t < 2.2; if (g.visible) { const k = 1 - clamp((now + t * 40) / secs); /* scrolling hurries them, so the road is clear for the load */ onRoad(g, end + (from - end) * k * k, true); } }
     train.position.x = t < 3.36 ? 168 : t < 4 ? state.p.x : railEnd;
     carrier.position.set(t < 5.1 ? yardTruck.x : t < 5.36 ? state.p.x : quayTruck.x, .2, LANE);
     if (t > 5.82) ship.position.copy(shipHome).add(sail(t)); else ship.position.copy(shipHome);
@@ -448,6 +489,15 @@ export function createWorld(canvas) {
     const L = i => lerp(a[i], b[i], k);
     sun.intensity = L(2); hemi.intensity = L(3); shade.material.opacity = L(4); beam.opacity = .3 * L(5); beam.visible = L(5) > .02;
     glow.intensity = 95 * L(5); glow.position.copy(state.p).add(tmp.set(0, 5, 0));
+    night.visible = t < 2.2;
+    if (night.visible) {
+      const n = L(5);
+      conesMat.opacity = .12 * n; flood.intensity = 48 * n; lines.material.opacity = n; dust.material.opacity = .6 * n;
+      lampMat.color.set('#ffffff').multiplyScalar(.55 + .45 * n);
+      const d = dust.geometry.attributes.position;
+      dustHome.forEach(([x, y, z, f], i) => d.setXYZ(i, x + Math.sin(now * .22 + f) * 1.6, -DEPTH + (y + now * .5) % 28, z + Math.cos(now * .18 + f) * 1.6));
+      d.needsUpdate = true;
+    }
     cyan.emissiveIntensity = lerp(.16, .5, L(5));
 
     // camera
@@ -456,7 +506,8 @@ export function createWorld(canvas) {
     look.set(c[4], c[5], c[6]).add(tmp.copy(state.p).multiplyScalar(follow));
     const far = narrow ? lerp(1.45, 1.28, span(t, .5, 1.05)) : W / Hh < 1.35 ? 1.18 : 1;
     const start = 1 - ease(clamp(intro));
-    const az = c[1] + mx * .05 + start * 1.1, el = clamp(c[2] - my * .025 + start * .5, .12, 1.45), dist = c[3] * far * (1 + start * .5);
+    const hero = 1 - span(t, 0, .4); // in the hero the view follows the pointer further and never quite stands still
+    const az = c[1] + mx * (.05 + .11 * hero) + Math.sin(now * .13) * .05 * hero + start * 1.1, el = clamp(c[2] - my * (.025 + .045 * hero) + start * .5, .12, 1.45), dist = c[3] * far * (1 + start * .5);
     camera.position.set(look.x + Math.sin(az) * Math.cos(el) * dist, look.y + Math.sin(el) * dist, look.z + Math.cos(az) * Math.cos(el) * dist);
     camera.lookAt(look);
     // put the load beside the words: right or left on wide screens, above them on phones
