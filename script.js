@@ -194,7 +194,7 @@ function frame(now) {
     const day = time > 1.9 && time < 5.16;
     loadTag.classList.toggle('ink', day);
     stops.classList.toggle('pale', !day);
-    const introTag = !(time > .3 && time < .98 && innerWidth < 960);
+    const introTag = !(time > .3 && time < .98 && innerWidth < 960) && !(time < .3 && innerWidth < 360); // no room beside the words
     loadTag.classList.toggle('on', introTag && now - born > 1500 && x > 0 && x < innerWidth - 60);
 
     const free = inJourney && !document.elementFromPoint(mouse.px, mouse.py)?.closest?.('.step-text > *, .stops');
@@ -249,16 +249,16 @@ document.addEventListener('click', e => {
 });
 
 /* ---------- Video ----------
-   YouTube loads only after the visitor presses play. It refuses to play inside a page opened straight from disk (file://),
-   so there the button opens the video on YouTube instead. */
-const player = $('.player'), play = $('.play', player), { video } = player.dataset;
-play.href = `https://www.youtube.com/watch?v=${video}`;
-play.addEventListener('click', e => {
-  if (!location.protocol.startsWith('http')) return;
-  e.preventDefault();
+   The video plays inside the page. YouTube's player loads only after the visitor presses play. */
+const player = $('.player'), play = $('.play', player);
+play.addEventListener('click', () => {
+  if (!location.protocol.startsWith('http')) { // YouTube refuses to play in a page opened straight from disk
+    $('span', play).textContent = 'Plays on the published website';
+    return;
+  }
   const f = document.createElement('iframe');
-  f.src = `https://www.youtube-nocookie.com/embed/${video}?autoplay=1&rel=0`;
-  f.title = 'Linqhaul video';
+  f.src = `https://www.youtube-nocookie.com/embed/${player.dataset.video}?autoplay=1&rel=0&playsinline=1`;
+  f.title = 'Linqhaul Introduction video';
   f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
   f.referrerPolicy = 'strict-origin-when-cross-origin';
   f.allowFullscreen = true;
