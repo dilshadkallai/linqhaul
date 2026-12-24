@@ -442,7 +442,7 @@ export function createWorld(canvas) {
   const state = { p: V(0, 0, 0), q: new THREE.Quaternion(), on: '' }, look = V(0, 0, 0), sky = new THREE.Color(), skyB = new THREE.Color(), o = new THREE.Object3D(), tmp = V(0, 0, 0);
   let W = 1, Hh = 1, narrow = false;
   const size = (w, h) => {
-    W = w; Hh = h; narrow = w / h < .85;
+    W = w; Hh = h; narrow = w < 960 && w / h < .85;
     renderer.setPixelRatio(Math.min(devicePixelRatio, narrow ? 2 : 1.75));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
@@ -504,7 +504,8 @@ export function createWorld(canvas) {
     const c = CAM[0].map((_, i) => i ? spline(i, t) : 0);
     const follow = clamp(c[7]);
     look.set(c[4], c[5], c[6]).add(tmp.copy(state.p).multiplyScalar(follow));
-    const far = narrow ? lerp(1.45, 1.28, span(t, .5, 1.05)) : W / Hh < 1.35 ? 1.18 : 1;
+    const far = narrow ? lerp(1.45, 1.28, span(t, .5, 1.05)) : lerp(Math.max(1, 1.78 / (W / Hh)) * 1.04, W / Hh < 1.35 ? 1.18 : 1, span(t, .5, 1.05)); // in the hero the mine scales with the window's width, so it stays clear of the words
+    scene.fog.near = 150 * Math.max(1, far); scene.fog.far = 420 * Math.max(1, far); // keep the haze where it was when the camera steps back
     const start = 1 - ease(clamp(intro));
     const hero = 1 - span(t, 0, .4); // in the hero the view follows the pointer further and never quite stands still
     const az = c[1] + mx * (.05 + .11 * hero) + Math.sin(now * .13) * .05 * hero + start * 1.1, el = clamp(c[2] - my * (.025 + .045 * hero) + start * .5, .12, 1.45), dist = c[3] * far * (1 + start * .5);
