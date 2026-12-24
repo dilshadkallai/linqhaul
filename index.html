@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linqhaul | AI logistics software, pit to port</title>
+<meta name="description" content="Linqhaul is AI logistics software for mines, plants, railways and ports. Follow one load from pit to port.">
+<meta name="theme-color" content="#050c31">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="page">
+
+  <header class="header">
+    <a class="logo" href="#main" aria-label="Linqhaul home"><img src="assets/logos/logo-white.svg" alt="" width="184" height="24"></a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#products">Products</a>
+      <a href="#jarvis">AI agents</a>
+      <a href="#industries">Industries</a>
+      <a href="#customers">Customers</a>
+    </nav>
+    <a class="btn header-btn" href="https://calendly.com/experts-linqhaul/30min">Talk to an expert</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i><i></i></button>
+  </header>
+
+  <main id="main">
+
+  <!-- The 3D world sits behind the page. The hero and the journey are see-through; every other section covers it. -->
+  <div class="world" aria-hidden="true">
+    <canvas></canvas>
+    <p class="load-tag"><b>05:10</b> <span>Loaded, 28 tonnes</span></p>
+    <p class="box-tag"><b></b> <span></span></p>
+  </div>
+
+  <section class="hero" id="hero">
+    <div class="hero-text">
+      <h1><span><i>Follow one</i></span> <span><i>load from pit</i></span> <span><i>to port</i></span></h1>
+      <p class="lead">Linqhaul is AI logistics software for mines, plants, railways and ports. Keep your eye on the cyan box.</p>
+      <a class="btn" href="https://calendly.com/experts-linqhaul/30min">Talk to an expert</a>
+    </div>
+  </section>
+
+  <!-- VIDEO: put a YouTube video ID in data-video to show one video, e.g. data-video="AbCdEfGhIjK".
+       While it is empty, the player shows the newest uploads of the @LINQHAUL channel. -->
+  <section class="video" id="video">
+    <h2>See Linqhaul in action</h2>
+    <div class="player" data-video="" data-playlist="UUBrzYwg86iiwZIw3EuywPOA">
+      <img class="poster" src="assets/agents/contracts.webp" alt="" loading="lazy" width="900" height="662">
+      <a class="play" href="https://www.youtube.com/@LINQHAUL" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
+        <span>Play video</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Jarvis and the five agents: scroll, drag or use the arrows to turn the ring -->
+  <section class="agents" id="jarvis" style="--n:5">
+    <div class="agents-stage">
+      <h2><span>Meet</span> <span>Jarvis</span></h2>
+      <div class="ring">
+        <div class="robot"><img src="assets/jarvis-full.webp" alt="Jarvis, the Linqhaul AI agent" width="880" height="1232"><i class="eye"></i><i class="eye"></i></div>
+        <article class="card" data-i="0">
+          <div class="card-face">
+            <div class="card-pic"><img src="assets/agents/dispatch.webp" alt="" width="900" height="662" draggable="false"><p>Nine trucks moved to the west road</p></div>
+            <h3>Dispatch planning</h3>
+            <p>Plans dispatch and procurement, and replans when the ground changes.</p>
+            <a href="https://linqhaul.ai/ai-agents/#ai-jarvis" draggable="false">See this agent <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+          <div class="card-back" aria-hidden="true"></div>
+        </article>
+        <article class="card" data-i="1">
+          <div class="card-face">
+            <div class="card-pic"><img src="assets/agents/bidding.webp" alt="" width="900" height="662" draggable="false"><p>Best of three bids, ₹2.60 per tonne-km</p></div>
+            <h3>Carrier bidding</h3>
+            <p>Sends RFQs, runs the bid event and compares carriers.</p>
+            <a href="https://linqhaul.ai/ai-agents/#ai-carrier" draggable="false">See this agent <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+          <div class="card-back" aria-hidden="true"></div>
+        </article>
+        <article class="card" data-i="2">
+          <div class="card-face">
+            <div class="card-pic"><img src="assets/agents/invoicing.webp" alt="" width="900" height="662" draggable="false"><p>₹2,550 billed by mistake</p></div>
+            <h3>Invoicing and audit</h3>
+            <p>Checks every invoice and flags what does not match.</p>
+            <a href="https://linqhaul.ai/ai-agents/#ai-invoicing" draggable="false">See this agent <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+          <div class="card-back" aria-hidden="true"></div>
+        </article>
+        <article class="card" data-i="3">
+          <div class="card-face">
+            <div class="card-pic"><img src="assets/agents/intelligence.webp" alt="" width="900" height="662" draggable="false"><p>Six trucks held at the weighbridge</p></div>
+            <h3>Actionable intelligence</h3>
+            <p>Watches turnaround, PTPK and carrier performance.</p>
+            <a href="https://linqhaul.ai/ai-agents/#ai-actionable" draggable="false">See this agent <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+          <div class="card-back" aria-hidden="true"></div>
+        </article>
+        <article class="card" data-i="4">
+          <div class="card-face">
+            <div class="card-pic"><img src="assets/agents/contracts.webp" alt="" width="900" height="662" draggable="false"><p>Signed by both sides</p></div>
+            <h3>Smart contracts</h3>
+            <p>Drafts, validates and tracks each contract.</p>
+            <a href="https://linqhaul.ai/ai-agents/#agentic-ai" draggable="false">See this agent <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+          <div class="card-back" aria-hidden="true"></div>
+        </article>
+      </div>
+      <p class="lead">One AI agent, five jobs. It works inside every Linqhaul product.</p>
+      <div class="ring-nav">
+        <button type="button" class="turn" data-turn="-1" aria-label="Previous agent"><svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="turn" data-turn="1" aria-label="Next agent"><svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <a class="btn btn-line" href="https://linqhaul.ai/ai-agents/">See all AI agents</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="journey" id="products">
+    <article class="step left dark intro" id="start">
+      <div class="step-text"><h2 class="big">Now follow the load</h2><p class="lead">28 tonnes, five handovers, one record.</p></div>
+    </article>
+    <article class="step left dark" id="pulse">
+      <div class="step-text">
+        <h2>Pulse loads it</h2>
+        <p class="body">Safety alerts, fuel analytics for every machine and loading time calculations.</p>
+        <p class="note"><img src="assets/jarvis.png" alt="Jarvis" width="44" height="44"><span>Loading ran long. I sent the next truck to the second shovel.</span></p>
+        <a class="btn btn-line" href="https://linqhaul.ai/solutions/pulse/">Explore Pulse <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+    </article>
+    <article class="step right light" id="cortex">
+      <div class="step-text">
+        <h2>Cortex gets it through the gate</h2>
+        <p class="body">Every truck is tracked from entry gate to exit: weighing, loading, documents and waiting time.</p>
+        <p class="note"><img src="assets/jarvis.png" alt="Jarvis" width="44" height="44"><span>The weighbridge queue is full. I held this truck back six minutes.</span></p>
+        <a class="btn btn-line" href="https://linqhaul.ai/solutions/cortex/">Explore Cortex <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+    </article>
+    <article class="step left light" id="iris">
+      <div class="step-text">
+        <h2>Iris puts it <br>on a train</h2>
+        <p class="body">Rakes are planned before they arrive, with live tracking and predicted turnaround.</p>
+        <p class="note"><img src="assets/jarvis.png" alt="Jarvis" width="44" height="44"><span>The rake is early. I moved loading up by one hour.</span></p>
+        <a class="btn btn-line" href="https://linqhaul.ai/solutions/iris/">Explore Iris <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+    </article>
+    <article class="step right light" id="atlas">
+      <div class="step-text">
+        <h2>Atlas finds it a place in the yard</h2>
+        <p class="body">A 3D map of the container yard. Point at any box to see its record.</p>
+        <p class="note"><img src="assets/jarvis.png" alt="Jarvis" width="44" height="44"><span>It leaves tonight, so I put it on top of the stack.</span></p>
+        <a class="btn btn-line" href="https://linqhaul.ai/solutions/atlas/">Explore Atlas <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+    </article>
+    <article class="step left dark" id="nexus">
+      <div class="step-text">
+        <h2>Nexus sends it to sea</h2>
+        <p class="body">Cargo tracking, automated port handling and vessel schedules.</p>
+        <p class="note"><img src="assets/jarvis.png" alt="Jarvis" width="44" height="44"><span>The berth is free at nine tonight. The crane is booked.</span></p>
+        <a class="btn btn-line" href="https://linqhaul.ai/solutions/nexus/">Explore Nexus <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+    </article>
+    <article class="step left dark finale" id="agents">
+      <div class="step-text">
+        <h2 class="big">That was one load</h2>
+        <div class="finale-cols">
+          <div><h3>Vision wrote <br>the tags</h3><p class="body">It follows every truck, wagon and ship in one application, with route alerts and ETA updates for your clients.</p><a class="btn btn-line" href="https://linqhaul.ai/solutions/vision/">Explore Vision <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+          <div><h3>Jarvis wrote <br>the notes</h3><p class="body">The AI agent plans dispatch, runs carrier bids, checks invoices and drafts contracts.</p><a class="btn btn-line" href="https://linqhaul.ai/solutions/jarvis/">Explore Jarvis <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+        </div>
+        <p class="small">The load, times, notes and figures are a sample story with demo data.</p>
+      </div>
+    </article>
+    <nav class="stops" aria-label="Stops on the journey"><a href="#pulse"><span>Pit</span></a><a href="#cortex"><span>Gate</span></a><a href="#iris"><span>Rail</span></a><a href="#atlas"><span>Yard</span></a><a href="#nexus"><span>Port</span></a><a href="#agents"><span>Sea</span></a></nav>
+  </section>
+
+  <section class="proof" aria-label="Results">
+    <div class="proof-top">
+      <p class="stat"><strong>32%</strong><span>less truck turnaround time <br>at Kasia Mine, JSPL</span></p>
+      <figure class="lead-quote">
+        <blockquote>“The automated alerts and analytics have helped us reduce TAT by over 32% and improve loading efficiency.”</blockquote>
+        <figcaption>Ajit Patra, Unit Head, Kasia Mine, JSPL<br>Uses Cortex</figcaption>
+        <a class="btn btn-line" href="https://linqhaul.ai/case-studies/">Read case studies <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </figure>
+    </div>
+    <div class="quotes">
+      <figure class="quote">
+        <blockquote>“This helped us shift from reactive firefighting to proactive planning.”</blockquote>
+        <figcaption>Manmohan Shetty, JSW Steel<br>Uses Iris</figcaption>
+      </figure>
+      <figure class="quote">
+        <blockquote>“It’s become the operational cockpit for our logistics execution.”</blockquote>
+        <figcaption>Gaurav Sharma, Amalgam Steel and Power<br>Uses Cortex</figcaption>
+      </figure>
+      <figure class="quote">
+        <blockquote>“It’s like having a command center in my pocket.”</blockquote>
+        <figcaption>Abhisek Panda, Transporter<br>Uses Vision</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="customers" id="customers" aria-label="Customers">
+    <ul>
+      <li><img src="assets/logos/jindal.png" alt="Jindal Steel &amp; Power" loading="lazy" width="132" height="60"></li>
+      <li><img src="assets/logos/tata-steel.png" alt="Tata Steel" loading="lazy" width="132" height="60"></li>
+      <li><img src="assets/logos/jsw.png" alt="JSW" loading="lazy" width="132" height="60"></li>
+      <li><img src="assets/logos/thriveni.png" alt="Thriveni" loading="lazy" width="132" height="60"></li>
+      <li><img src="assets/logos/vedanta.png" alt="Vedanta" loading="lazy" width="132" height="60"></li>
+      <li><img src="assets/logos/brpl.png" alt="BRPL" loading="lazy" width="132" height="60"></li>
+    </ul>
+  </section>
+
+  <section class="industries" id="industries">
+    <div class="industries-head"><h2>Whatever you load</h2><p class="lead">Eight industries run on the same platform.</p></div>
+    <ul>
+      <li><a href="https://linqhaul.ai/industries/mining/"><div class="load"><img src="assets/industries/mining.svg" alt="" loading="lazy" width="151" height="128" style="--w:151;--t:41"></div><h3><span class="nb">Mining <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></h3></a></li>
+      <li><a href="https://linqhaul.ai/industries/manufacturing-inbound-outbound-metal-logistics/"><div class="load"><img src="assets/industries/manufacturing.svg" alt="" loading="lazy" width="186" height="147" style="--w:186;--t:32"></div><h3><span class="nb">Manufacturing <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></h3></a></li>
+      <li><a href="https://linqhaul.ai/industries/cement-rmc/"><div class="load"><img src="assets/industries/cement.svg" alt="" loading="lazy" width="193" height="180" style="--w:193;--t:0"></div><h3>Cement and <span class="nb">RMC <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></h3></a></li>
+      <li><a href="https://linqhaul.ai/industries/ports-cfs-ict-icd-multimodal-container-ecosystems/"><div class="load"><img src="assets/industries/ports.svg" alt="" loading="lazy" width="176" height="166" style="--w:176;--t:9"></div><h3>Ports, CFS, ICT, <span class="nb">ICD <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></h3></a></li>
+      <li><a href="https://linqhaul.ai/industries/solid-waste-urban-logistics/"><div class="load"><img src="assets/industries/waste.svg" alt="" loading="lazy" width="127" height="150" style="--w:127;--t:35"></div><h3>Solid <span class="nb">waste <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></h3></a></li>
+      <li><a href="https://linqhaul.ai/industries/chemicals-fertilizershazardous-logistics/"><div class="load"><img src="assets/industries/chemicals.svg" alt="" loading="lazy" width="179" height="201" style="--w:179;--t:0"></div><h3>Chemicals and <span class="nb">fertilizers <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></h3></a></li>
+      <li><a href="https://linqhaul.ai/industries/agri-food-grains/"><div class="load"><img src="assets/industries/agri.svg" alt="" loading="lazy" width="193" height="173" style="--w:193;--t:35"></div><h3>Agri and food <span class="nb">grains <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></h3></a></li>
+      <li><a href="https://linqhaul.ai/industries/3pl-depots-warehouses/"><div class="load"><img src="assets/industries/3pl.svg" alt="" loading="lazy" width="193" height="184" style="--w:193;--t:24"></div><h3>3PL and <span class="nb">warehouses <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></h3></a></li>
+    </ul>
+  </section>
+
+  <section class="integrations" id="integrations">
+    <h2>Works with what the site already runs</h2>
+    <ul>
+      <li><img src="assets/logos/sap.png" alt="SAP" loading="lazy" width="150" height="72"></li>
+      <li><img src="assets/logos/zoho.png" alt="Zoho" loading="lazy" width="150" height="72"></li>
+      <li><img src="assets/logos/fois.png" alt="FOIS, Indian Railways" loading="lazy" width="150" height="72"></li>
+      <li><img src="assets/logos/cris.png" alt="CRIS, Centre for Railway Information Systems" loading="lazy" width="150" height="72"></li>
+      <li><img src="assets/logos/ulip.png" alt="ULIP, Unified Logistics Interface Platform" loading="lazy" width="150" height="72"></li>
+      <li><img src="assets/logos/teltonika.png" alt="Teltonika" loading="lazy" width="150" height="72"></li>
+      <li><img src="assets/logos/digital-matter.png" alt="Digital Matter" loading="lazy" width="150" height="72"></li>
+      <li><img src="assets/logos/zebra.png" alt="Zebra" loading="lazy" width="150" height="72"></li>
+      <li><img src="assets/logos/advantech.png" alt="Advantech" loading="lazy" width="150" height="72"></li>
+      <li><img src="assets/logos/id-tech.png" alt="ID Tech" loading="lazy" width="150" height="72"></li>
+    </ul>
+  </section>
+
+  <section class="closing" id="contact">
+    <div class="closing-text">
+      <h2 class="big">Now give us one of yours</h2>
+      <p class="lead">Tell us what you move and where it gets stuck.</p>
+      <div class="closing-actions"><a class="btn" href="https://calendly.com/experts-linqhaul/30min">Talk to an expert</a><a class="mail" href="mailto:experts@linqhaul.ai">experts@linqhaul.ai</a></div>
+    </div>
+    <div class="closing-scene" aria-hidden="true"><div class="closing-in">
+      <img class="s" src="assets/scene/closing-road.svg" alt="" loading="lazy" width="1440" height="800" style="--x:0;--y:0;--w:1440;--h:800">
+      <div class="mover" data-range="-1 0" style="--x:860;--y:270;--w:431;--h:293;--dx:-156;--dy:90">
+        <img class="s" src="assets/scene/closing-truck.svg" alt="" loading="lazy" width="431" height="293" style="--x:0;--y:0;--w:431;--h:293">
+        <i class="tag-line light" style="--x:200;--y:-56;--l:150"></i><span class="tag light" style="--x:200;--y:-92"><b>Your load</b> goes here</span>
+      </div>
+    </div></div>
+  </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-brand"><img src="assets/logos/logo-navy.svg" alt="Linqhaul" width="184" height="24"><p>AI logistics software, pit to port</p></div>
+      <nav aria-label="Products"><h2>Products</h2><ul><li><a href="https://linqhaul.ai/solutions/pulse/">Pulse, pit and yard</a></li><li><a href="https://linqhaul.ai/solutions/cortex/">Cortex, road</a></li><li><a href="https://linqhaul.ai/solutions/iris/">Iris, rail</a></li><li><a href="https://linqhaul.ai/solutions/atlas/">Atlas, terminal</a></li><li><a href="https://linqhaul.ai/solutions/nexus/">Nexus, ocean</a></li><li><a href="https://linqhaul.ai/solutions/vision/">Vision, telematics</a></li><li><a href="https://linqhaul.ai/solutions/jarvis/">Jarvis, AI planning</a></li></ul></nav>
+      <nav aria-label="Explore"><h2>Explore</h2><ul><li><a href="#industries">Industries</a></li><li><a href="#customers">Customers</a></li><li><a href="#integrations">Integrations</a></li><li><a href="https://linqhaul.ai/ai-agents/">AI agents</a></li></ul></nav>
+      <nav aria-label="Company"><h2>Company</h2><ul><li><a href="https://linqhaul.ai/about-us/">About us</a></li><li><a href="https://linqhaul.ai/career/">Careers</a></li><li><a href="https://linqhaul.ai/case-studies/">Case studies</a></li><li><a href="https://linqhaul.ai/blog/">Blog</a></li><li><a href="https://linqhaul.ai/contact-us/">Contact us</a></li></ul></nav>
+    <p class="small">© 2026 Linqhaul, Inc.</p>
+  </footer>
+</div>
+<script src="world.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
