@@ -11,7 +11,7 @@ Plain HTML, CSS and JavaScript. No build step is needed: open `index.html`, or u
   `npx esbuild entry.js --bundle --minify --format=iife --outfile=world.js`
 
 ## Video
-Put a YouTube video ID in `data-video=""` on `.player`. Until then it plays the channel's uploads.
+To change the video, put its YouTube ID in `data-video` on `.player` in `index.html`.
 YouTube plays inside the page only on a web address, not when the file is opened from disk.
 
 ## Demo data

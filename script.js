@@ -237,6 +237,12 @@ requestAnimationFrame(frame);
 // Links to a stop land in the middle of its scene
 document.addEventListener('click', e => {
   const link = e.target.closest('a[href^="#"]'), el = link && link.hash.length > 1 && $(link.hash);
+  if (el === ringSection && !reduced.matches) { // land with the first agent in front, not between two
+    e.preventDefault();
+    history.pushState(null, '', link.hash);
+    scrollTo({ top: agentScroll(0), behavior: 'smooth' });
+    return;
+  }
   if (!el || !el.classList.contains('step')) return;
   e.preventDefault();
   scrollTo({ top: topOf(el) + (el.offsetHeight - innerHeight) * .45, behavior: reduced.matches ? 'auto' : 'smooth' });
@@ -245,13 +251,13 @@ document.addEventListener('click', e => {
 /* ---------- Video ----------
    YouTube loads only after the visitor presses play. It refuses to play inside a page opened straight from disk (file://),
    so there the button opens the video on YouTube instead. */
-const player = $('.player'), play = $('.play', player), { video, playlist } = player.dataset;
-if (video) play.href = `https://www.youtube.com/watch?v=${video}`;
+const player = $('.player'), play = $('.play', player), { video } = player.dataset;
+play.href = `https://www.youtube.com/watch?v=${video}`;
 play.addEventListener('click', e => {
   if (!location.protocol.startsWith('http')) return;
   e.preventDefault();
   const f = document.createElement('iframe');
-  f.src = 'https://www.youtube-nocookie.com/embed/' + (video ? `${video}?autoplay=1&rel=0` : `videoseries?list=${playlist}&autoplay=1&rel=0`);
+  f.src = `https://www.youtube-nocookie.com/embed/${video}?autoplay=1&rel=0`;
   f.title = 'Linqhaul video';
   f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
   f.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -259,3 +265,6 @@ play.addEventListener('click', e => {
   player.replaceChildren(f);
   f.focus();
 });
+
+// The same when the page is opened from a shared link that ends in #jarvis
+if (location.hash === '#jarvis' && !reduced.matches) addEventListener('load', () => requestAnimationFrame(() => { measure(); scrollTo({ top: agentScroll(0), behavior: 'instant' }); }));
