@@ -61,6 +61,7 @@ function measure() {
   ringTop = topOf(ringSection);
   ringRun = ringSection.offsetHeight - innerHeight;
   world?.size(canvas.clientWidth, canvas.clientHeight);
+  screens.forEach(s => { const r = world?.ratio() || 1, w = Math.round(s.parentNode.offsetWidth * r), h = Math.round(s.parentNode.offsetHeight * r); if (s.width !== w || s.height !== h) { s.width = w; s.height = h; s.classList.remove('live'); } });
 }
 
 function goalTime() {
@@ -75,6 +76,8 @@ function goalTime() {
 /* ---------- Jarvis and his ring ---------- */
 const ringSection = $('.agents'), stage = $('.agents-stage'), robot = $('.robot'), cards = $$('.card');
 const N = cards.length;
+// Each card's picture comes to life while it is in front: a live view of the 3D world, laid over the still
+const screens = world && !reduced.matches ? cards.map(c => { const s = document.createElement('canvas'); $('.card-pic img', c).after(s); return s; }) : [];
 let ringTop = 0, ringRun = 1, turn = 0, turnSpeed = 0;
 const agentScroll = i => ringTop + ringRun * (i + .5) / N;
 
@@ -193,6 +196,23 @@ function frame(now) {
   mouse.sx = lerp(mouse.sx, mouse.x, follow(4));
   mouse.sy = lerp(mouse.sy, mouse.y, follow(4));
 
+  // ring: before the world, because the cards borrow its canvas
+  if (y + vh > ringTop && y < ringTop + ringRun + vh) {
+    const goal = reduced.matches ? still : clamp((y - ringTop) / Math.max(ringRun, 1)) * N - .5;
+    // rest on each agent for a moment instead of sliding straight past
+    const base = Math.floor(goal + .5), part = goal - base, settle = reduced.matches ? goal : base + Math.sign(part) * Math.pow(Math.abs(part) * 2, 2.1) / 2;
+    const before = turn;
+    turn = lerp(turn, settle, follow(8));
+    turnSpeed = reduced.matches ? 0 : lerp(turnSpeed, turn - before, .2);
+    drawRing();
+    drawMet(reduced.matches ? still + 1 : clamp((y - ringTop) / Math.max(ringRun, 1)) * N);
+    const on = cards.findIndex(c => c.front), screen = screens[on];
+    if (screen?.width) { world.card(on, now / 1000, screen); screen.classList.add('live'); }
+    const r = robot.getBoundingClientRect();
+    robot.style.setProperty('--lookx', reduced.matches ? 0 : clamp((lerp(-1, 1, (mouse.sx + 1) / 2)) * 1, -1, 1).toFixed(3));
+    robot.style.setProperty('--looky', reduced.matches ? 0 : clamp((mouse.py - (r.top + r.height * .34)) / (vh / 2), -1, 1).toFixed(3));
+  }
+
   // world: draw only while some of it can be seen
   const inHero = y < heroEnd, inJourney = y + vh > journeyTop && y < journeyEnd;
   if (world && (inHero || inJourney)) {
@@ -227,21 +247,6 @@ function frame(now) {
   const at = boxes.findIndex(b => mid < b.top + b.height);
   stops.classList.toggle('on', y > journeyTop - vh * .3 && y < journeyEnd - vh * .8);
   stopLinks.forEach((a, i) => { const on = i === at - 1; if (on !== a.hasAttribute('aria-current')) on ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'); });
-
-  // ring
-  if (y + vh > ringTop && y < ringTop + ringRun + vh) {
-    const goal = reduced.matches ? still : clamp((y - ringTop) / Math.max(ringRun, 1)) * N - .5;
-    // rest on each agent for a moment instead of sliding straight past
-    const base = Math.floor(goal + .5), part = goal - base, settle = reduced.matches ? goal : base + Math.sign(part) * Math.pow(Math.abs(part) * 2, 2.1) / 2;
-    const before = turn;
-    turn = lerp(turn, settle, follow(8));
-    turnSpeed = reduced.matches ? 0 : lerp(turnSpeed, turn - before, .2);
-    drawRing();
-    drawMet(reduced.matches ? still + 1 : clamp((y - ringTop) / Math.max(ringRun, 1)) * N);
-    const r = robot.getBoundingClientRect();
-    robot.style.setProperty('--lookx', reduced.matches ? 0 : clamp((lerp(-1, 1, (mouse.sx + 1) / 2)) * 1, -1, 1).toFixed(3));
-    robot.style.setProperty('--looky', reduced.matches ? 0 : clamp((mouse.py - (r.top + r.height * .34)) / (vh / 2), -1, 1).toFixed(3));
-  }
 
   for (const s of sections) s.el.classList.toggle('lit', s.top < y + vh * .78 && s.bottom > y + vh * .22);
   if (mover) { const c = sections.at(-1); mover.style.setProperty('--t', reduced.matches ? 0 : clamp((mid - (c.top + c.bottom) / 2) / (vh * .6), -1, 0).toFixed(4)); }

@@ -453,7 +453,7 @@ export function createWorld(canvas) {
   const setBox = (i, up) => { const b = yardList[i]; o.position.set(b.x, b.y + up, b.z); o.rotation.set(0, 0, 0); o.updateMatrix(); yard.setMatrixAt(i, o.matrix); yard.instanceMatrix.needsUpdate = true; };
 
   // t: place in the story. now: seconds, for things that never stop. mx, my: pointer, -1 to 1. intro: 0 to 1 on page load
-  function render(t, now, mx = 0, my = 0, intro = 1) {
+  function pose(t, now, mx = 0, my = 0, intro = 1) {
     place(t, state);
     load.position.copy(state.p); load.quaternion.copy(state.q);
 
@@ -516,12 +516,67 @@ export function createWorld(canvas) {
     camera.setViewOffset(W, Hh, sx * W, sy * Hh, W, Hh);
     camera.updateMatrixWorld();
     sun.position.set(look.x - 46, look.y + 92, look.z + 40); sun.target.position.copy(look);
+  }
+  const render = (...at) => { extras.visible = false; if (camera.fov !== FOV) { camera.fov = FOV; camera.aspect = W / Hh; } pose(...at); renderer.render(scene, camera); };
+
+  /* ---------- The five agent cards: the same world, seen by other cameras ---------- */
+  const FOV = camera.fov, extras = group(), wrap = (v, n) => ((v % n) + n) % n;
+  const spare = [C.white, C.navy, C.sky, C.steel].map(c => makeTruck(c, extras));
+  const lanes = group(extras), dashes = (() => {
+    const k = new Kit(), d = new Kit();
+    for (const z of [-8, 0, 8]) { k.box(190, .1, 6.2, C.grey, -300, 0, z).box(190, .14, 5.4, C.road, -300, 0, z); for (let x = -390; x < -205; x += 5) d.box(2, .18, .16, C.white, x, 0, z); }
+    build(k, lanes, false);
+    return build(d, lanes, false);
+  })();
+  extras.visible = false;
+  const convoy = [truck, ...followers, ...spare];
+  const drive = (i, u) => { convoy[i].visible = true; onRoad(convoy[i], u); if (!i) { load.position.copy(deck).applyQuaternion(truck.quaternion).add(truck.position); load.quaternion.copy(truck.quaternion); glow.position.copy(load.position).add(tmp.set(0, 5, 0)); } };
+  const day = () => { sun.intensity = 2.05; hemi.intensity = 2.05; shade.material.opacity = .17; beam.visible = false; glow.intensity = 0; cyan.emissiveIntensity = .16; };
+  const CARDS = [
+    { // dispatch planning: trucks climb out of the pit
+      from: V(34, 118, 62), at: V(-1, -7, 1), sky: C.ink, fov: 30,
+      act(now) { pose(1.2, now); night.visible = false; for (const e of empties) e.g.visible = false; convoy.forEach((g, i) => { g.scale.setScalar(1); const u = wrap(.43 - i * .11 + now * .011, .88); g.scale.setScalar(clamp(u / .012, .001)); drive(i, u); }); }
+    },
+    { // carrier bidding: three carriers trade places
+      from: V(-248, 40, 52), at: V(-299, 1, 0), sky: C.cyan, fov: 26,
+      act(now) { pose(2.2, now); day(); dashes.position.x = -wrap(now * 7, 5); [[0, -306, -8, .43], [1, -292, 0, .31], [2, -313, 8, .37]].forEach(([i, x, z, f]) => { spare[i].visible = true; spare[i].quaternion.identity(); spare[i].position.set(x + Math.sin(now * f + i * 2) * 5, .15, z); }); spare[3].visible = false; }
+    },
+    { // invoicing and audit: the scanner passes over the load
+      from: V(122, 20, 62), at: V(97, 3.6, 17), sky: '#ffffff', fov: 24,
+      act(now) { pose(2.5, now * .55); day(); spare.forEach(g => { g.visible = false; }); scan.material.opacity = .5; }
+    },
+    { // actionable intelligence: the queue moves up, one truck at a time
+      from: V(128, 34, 66), at: V(74, 1, 16), sky: C.blue, fov: 25,
+      act(now) { pose(2.42, now); const step = now / 4.6, n = Math.floor(step), part = (step - n) * 4.6; convoy.forEach((g, i) => { const q = wrap(6 - i + n, 8); drive(i, uGate + .036 * (q - 6 + ease(clamp((part - (7 - q) * .22) / 1.7)))); }); scan.material.opacity = 0; }
+    },
+    { // smart contracts: the crane lowers the box
+      from: V(355, 44, 52), at: V(400, 13, 3), sky: '#dce7ee', fov: 27,
+      act(now) { pose(5.715 + Math.sin(now * .42) * .045, now); day(); spare.forEach(g => { g.visible = false; }); }
+    }
+  ];
+  // Draws card i into a corner of the page's canvas, then copies it to the card. Call it before render().
+  function card(i, now, target) {
+    const w = Math.min(target.width / renderer.getPixelRatio(), W), h = Math.min(target.height / renderer.getPixelRatio(), Hh), c = CARDS[i], still = 900 / 662;
+    extras.visible = true; lanes.visible = i === 1;
+    c.act(now);
+    convoy.forEach(g => { if (i) g.scale.setScalar(1); });
+    ground.material.color.set(c.sky); scene.background.set(c.sky); scene.fog.color.set(c.sky); scene.fog.near = 400; scene.fog.far = 900;
+    camera.clearViewOffset(); camera.aspect = w / h;
+    camera.fov = 2 * Math.atan(Math.tan(c.fov * Math.PI / 360) * Math.min(1, still / camera.aspect)) * 180 / Math.PI; // same crop as the picture under it
+    camera.position.copy(c.from); camera.lookAt(c.at); camera.updateProjectionMatrix();
+    sun.position.set(c.at.x - 46, c.at.y + 92, c.at.z + 40); sun.target.position.copy(c.at); sun.target.updateMatrixWorld();
+    renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.setScissorTest(true);
     renderer.render(scene, camera);
+    renderer.setScissorTest(false); renderer.setViewport(0, 0, W, Hh);
+    convoy.forEach(g => g.scale.setScalar(1)); truck.visible = true;
+    const pw = Math.floor(w * renderer.getPixelRatio()), ph = Math.floor(h * renderer.getPixelRatio());
+    target.getContext('2d').drawImage(canvas, 0, canvas.height - ph, pw, ph, 0, 0, target.width, target.height);
   }
 
   const project = v => { tmp.copy(v).project(camera); return [(tmp.x + 1) / 2 * W, (1 - tmp.y) / 2 * Hh]; };
   return {
-    size, render,
+    size, render, card,
+    ratio: () => renderer.getPixelRatio(),
     skyColor: () => `#${sky.getHexString()}`,
     loadOnScreen: () => project(V(state.p.x, state.p.y + 3.1, state.p.z)),
     dev: { THREE, scene, camera, renderer, makeTruck, ground, sun, hemi, beam, truck, followers, load, onRoad, shade, build, Kit, V, road, scan, roadU },
