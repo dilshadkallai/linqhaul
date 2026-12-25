@@ -9,11 +9,11 @@ document.documentElement.classList.add('focus-on');
 /* ---------- Smooth scrolling (Lenis, lenis.dev) ----------
    Runs from the page's own loop below, so the 3D world, the agent ring and the scroll always move on the same frame.
    Touch screens keep their native scrolling, and visitors who ask for less motion get none of this. */
-const SPEED = .65; // how far the page moves for each turn of the wheel or trackpad: 1 is the browser's own speed, lower is slower
+const SPEED = .45; // how far the page moves for each turn of the wheel or trackpad: 1 is the browser's own speed, lower is slower
 const lenis = window.Lenis && !reduced.matches ? new Lenis({
   lerp: .085, // how softly it comes to rest: lower is softer
   wheelMultiplier: SPEED,
-  virtualScroll: e => { e.deltaY = clamp(e.deltaY, -120, 120); return true; }, // a hard flick cannot skip whole scenes
+  virtualScroll: e => { e.deltaY = clamp(e.deltaY, -60, 60); return true; }, // a hard flick cannot skip whole scenes
   autoRaf: false
 }) : null;
 const jumpTo = y => (lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo({ top: y, behavior: 'instant' }));
@@ -197,7 +197,7 @@ function frame(now) {
   const inHero = y < heroEnd, inJourney = y + vh > journeyTop && y < journeyEnd;
   if (world && (inHero || inJourney)) {
     const goal = goalTime();
-    time = Math.abs(goal - time) > 1.2 ? goal : lerp(time, goal, follow(lenis ? 14 : 7)); // jump when it was out of sight
+    time = Math.abs(goal - time) > 1.2 ? goal : lerp(time, goal, follow(6)); // jump when it was out of sight
     if (!born) { born = now; holder.classList.add('ready'); }
     const calm = reduced.matches;
     world.render(time, calm ? 2 : now / 1000, calm ? 0 : mouse.sx, calm ? 0 : mouse.sy, calm ? 1 : (now - born) / 2600);
@@ -234,7 +234,7 @@ function frame(now) {
     // rest on each agent for a moment instead of sliding straight past
     const base = Math.floor(goal + .5), part = goal - base, settle = reduced.matches ? goal : base + Math.sign(part) * Math.pow(Math.abs(part) * 2, 2.1) / 2;
     const before = turn;
-    turn = lerp(turn, settle, follow(lenis ? 16 : 9));
+    turn = lerp(turn, settle, follow(8));
     turnSpeed = reduced.matches ? 0 : lerp(turnSpeed, turn - before, .2);
     drawRing();
     drawMet(reduced.matches ? still + 1 : clamp((y - ringTop) / Math.max(ringRun, 1)) * N);
