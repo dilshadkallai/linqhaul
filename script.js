@@ -6,6 +6,16 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const topOf = el => el.getBoundingClientRect().top + scrollY;
 document.documentElement.classList.add('focus-on');
 
+/* ---------- Smooth scrolling (Lenis, lenis.dev) ----------
+   Runs from the page's own loop below, so the 3D world, the agent ring and the scroll always move on the same frame.
+   Touch screens keep their native scrolling, and visitors who ask for less motion get none of this. */
+const lenis = window.Lenis && !reduced.matches ? new Lenis({ lerp: .1, autoRaf: false }) : null;
+const jumpTo = y => (lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo({ top: y, behavior: 'instant' }));
+const travelTo = y => { // for links: longer trips take a little longer, up to 2 seconds
+  if (!lenis) return scrollTo({ top: y, behavior: reduced.matches ? 'instant' : 'smooth' });
+  lenis.scrollTo(y, { duration: clamp(.9 + Math.abs(y - scrollY) / innerHeight * .09, .9, 2), easing: k => (k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2) });
+};
+
 /* ---------- Mobile menu ---------- */
 const menuBtn = $('.menu-btn'), nav = $('#nav');
 const setMenu = open => { nav.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', open); };
@@ -107,8 +117,8 @@ function glideTo(target, v0 = 0) {
     last = now;
     v += (-w * w * (x - target) - 2 * w * v) * dt;
     x += v * dt;
-    scrollTo({ top: x, behavior: 'instant' });
-    if (Math.abs(x - target) > .6 || Math.abs(v) > 6) glide = requestAnimationFrame(step); else scrollTo({ top: target, behavior: 'instant' });
+    jumpTo(x);
+    if (Math.abs(x - target) > .6 || Math.abs(v) > 6) glide = requestAnimationFrame(step); else jumpTo(target);
   };
   glide = requestAnimationFrame(step);
 }
@@ -117,6 +127,7 @@ const nearest = y => clamp(Math.round((y - ringTop) / pixelsPerAgent() - .5), 0,
 stage.addEventListener('pointerdown', e => {
   if (e.button || e.target.closest('a, button')) return;
   stopGlide();
+  if (lenis?.isScrolling) jumpTo(scrollY); // catch the page mid-glide
   dragged = false;
   drag = { id: e.pointerId, x: e.clientX, from: scrollY, trace: [[performance.now(), e.clientX]], live: false };
 });
@@ -126,7 +137,7 @@ stage.addEventListener('pointermove', e => {
   if (!drag.live) { if (Math.abs(dx) < 8) return; drag.live = true; stage.setPointerCapture(e.pointerId); stage.classList.add('held'); }
   drag.trace.push([performance.now(), e.clientX]);
   if (drag.trace.length > 6) drag.trace.shift();
-  scrollTo({ top: clamp(drag.from - dx * pixelsPerAgent() / (stage.clientWidth * .34), ringTop, ringTop + ringRun), behavior: 'instant' });
+  jumpTo(clamp(drag.from - dx * pixelsPerAgent() / (stage.clientWidth * .34), ringTop, ringTop + ringRun));
 });
 const letGo = e => {
   if (!drag || drag.id !== e.pointerId) return;
@@ -169,6 +180,7 @@ addEventListener('pointerdown', track, { passive: true }); // a tap points at a 
 let last = 0;
 function frame(now) {
   requestAnimationFrame(frame);
+  lenis?.raf(now);
   const dt = Math.min((now - last) / 1000, .05), vh = innerHeight, y = scrollY;
   last = now;
   const follow = k => (reduced.matches ? 1 : 1 - Math.exp(-dt * k));
@@ -179,7 +191,7 @@ function frame(now) {
   const inHero = y < heroEnd, inJourney = y + vh > journeyTop && y < journeyEnd;
   if (world && (inHero || inJourney)) {
     const goal = goalTime();
-    time = Math.abs(goal - time) > 1.2 ? goal : lerp(time, goal, follow(7)); // jump when it was out of sight
+    time = Math.abs(goal - time) > 1.2 ? goal : lerp(time, goal, follow(lenis ? 14 : 7)); // jump when it was out of sight
     if (!born) { born = now; holder.classList.add('ready'); }
     const calm = reduced.matches;
     world.render(time, calm ? 2 : now / 1000, calm ? 0 : mouse.sx, calm ? 0 : mouse.sy, calm ? 1 : (now - born) / 2600);
@@ -216,7 +228,7 @@ function frame(now) {
     // rest on each agent for a moment instead of sliding straight past
     const base = Math.floor(goal + .5), part = goal - base, settle = reduced.matches ? goal : base + Math.sign(part) * Math.pow(Math.abs(part) * 2, 2.1) / 2;
     const before = turn;
-    turn = lerp(turn, settle, follow(9));
+    turn = lerp(turn, settle, follow(lenis ? 16 : 9));
     turnSpeed = reduced.matches ? 0 : lerp(turnSpeed, turn - before, .2);
     drawRing();
     drawMet(reduced.matches ? still + 1 : clamp((y - ringTop) / Math.max(ringRun, 1)) * N);
@@ -234,18 +246,18 @@ measure();
 drawRing();
 requestAnimationFrame(frame);
 
-// Links to a stop land in the middle of its scene
+// Links inside the page. A stop opens in the middle of its scene, and Jarvis with the first agent in front.
 document.addEventListener('click', e => {
   const link = e.target.closest('a[href^="#"]'), el = link && link.hash.length > 1 && $(link.hash);
-  if (el === ringSection && !reduced.matches) { // land with the first agent in front, not between two
-    e.preventDefault();
-    history.pushState(null, '', link.hash);
-    scrollTo({ top: agentScroll(0), behavior: 'smooth' });
-    return;
-  }
-  if (!el || !el.classList.contains('step')) return;
+  if (!el || link.classList.contains('skip') || e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();
-  scrollTo({ top: topOf(el) + (el.offsetHeight - innerHeight) * .45, behavior: reduced.matches ? 'auto' : 'smooth' });
+  stopGlide();
+  history.pushState(null, '', link.hash);
+  travelTo(el === ringSection && !reduced.matches ? agentScroll(0)
+    : el.classList.contains('step') ? topOf(el) + (el.offsetHeight - innerHeight) * .45
+    : el.id === 'main' ? 0 : topOf(el));
+  el.tabIndex = -1; // keyboard and screen reader users carry on from here
+  el.focus({ preventScroll: true });
 });
 
 /* ---------- Video ----------
@@ -267,4 +279,4 @@ play.addEventListener('click', () => {
 });
 
 // The same when the page is opened from a shared link that ends in #jarvis
-if (location.hash === '#jarvis' && !reduced.matches) addEventListener('load', () => requestAnimationFrame(() => { measure(); scrollTo({ top: agentScroll(0), behavior: 'instant' }); }));
+if (location.hash === '#jarvis' && !reduced.matches) addEventListener('load', () => requestAnimationFrame(() => { measure(); jumpTo(agentScroll(0)); }));

@@ -17,7 +17,10 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html:not(.lenis) { scroll-behavior: smooth; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+[tabindex="-1"]:focus { outline: none; }
+html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   background: var(--navy);
@@ -457,6 +460,6 @@ main > section, .footer { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) {
   .agents { height: 100svh; }
   .step, .step.intro, .step.finale { height: 130svh; }
-  html { scroll-behavior: auto; }
+  html:not(.lenis) { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
