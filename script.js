@@ -9,11 +9,17 @@ document.documentElement.classList.add('focus-on');
 /* ---------- Smooth scrolling (Lenis, lenis.dev) ----------
    Runs from the page's own loop below, so the 3D world, the agent ring and the scroll always move on the same frame.
    Touch screens keep their native scrolling, and visitors who ask for less motion get none of this. */
-const lenis = window.Lenis && !reduced.matches ? new Lenis({ lerp: .1, autoRaf: false }) : null;
+const SPEED = .65; // how far the page moves for each turn of the wheel or trackpad: 1 is the browser's own speed, lower is slower
+const lenis = window.Lenis && !reduced.matches ? new Lenis({
+  lerp: .085, // how softly it comes to rest: lower is softer
+  wheelMultiplier: SPEED,
+  virtualScroll: e => { e.deltaY = clamp(e.deltaY, -120, 120); return true; }, // a hard flick cannot skip whole scenes
+  autoRaf: false
+}) : null;
 const jumpTo = y => (lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo({ top: y, behavior: 'instant' }));
-const travelTo = y => { // for links: longer trips take a little longer, up to 2 seconds
+const travelTo = y => { // for links: longer trips take a little longer, up to 2.8 seconds
   if (!lenis) return scrollTo({ top: y, behavior: reduced.matches ? 'instant' : 'smooth' });
-  lenis.scrollTo(y, { duration: clamp(.9 + Math.abs(y - scrollY) / innerHeight * .09, .9, 2), easing: k => (k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2) });
+  lenis.scrollTo(y, { duration: clamp(1.1 + Math.abs(y - scrollY) / innerHeight * .13, 1.1, 2.8), easing: k => (k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2) });
 };
 
 /* ---------- Mobile menu ---------- */
